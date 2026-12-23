@@ -9,6 +9,9 @@ This application browses [DBLP](https://dblp.org), the open computer science bib
 
 Earlier versions of this application used DBpedia.
 
+It is built on the [Dashjoin platform](https://github.com/dashjoin/platform):
+Build the software you need with AI, on an open ontology of your data. Verifiable agentic engineering, open source.
+
 ## Getting Started with Docker
 
 DBLP is accessed by the [RDF4J driver](https://github.com/dashjoin/platform/tree/master/dashjoin-rdf4j), which runs in its own container.

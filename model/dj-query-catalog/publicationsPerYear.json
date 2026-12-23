@@ -1,0 +1,10 @@
+{
+    "ID": "publicationsPerYear",
+    "database": "dj/dblp",
+    "type": "read",
+    "roles": [
+        "authenticated"
+    ],
+    "comment": "Publications per year since 1980",
+    "query": "prefix dblp: <https://dblp.org/rdf/schema#>\nprefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nselect (str(?y) as ?year) (count(?p) as ?publications)\nwhere {\n  ?p a dblp:Publication ; dblp:yearOfPublication ?y .\n  filter(year(?y) >= 1980 && year(?y) < year(now()))\n}\ngroup by ?y\norder by ?y"
+}

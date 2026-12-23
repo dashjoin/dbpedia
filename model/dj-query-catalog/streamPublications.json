@@ -1,0 +1,16 @@
+{
+    "ID": "streamPublications",
+    "database": "dj/dblp",
+    "type": "read",
+    "roles": [
+        "authenticated"
+    ],
+    "comment": "Latest publications of a journal or conference",
+    "query": "prefix dblp: <https://dblp.org/rdf/schema#>\nprefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nselect ?publication ?year\nwhere {\n  bind(iri(${stream}) as ?s)\n  ?publication a dblp:Publication ; dblp:publishedInStream ?s ; dblp:yearOfPublication ?year\n}\norder by desc(?year)\nlimit 100",
+    "arguments": {
+        "stream": {
+            "type": "string",
+            "sample": "https://dblp.org/streams/conf/semweb"
+        }
+    }
+}

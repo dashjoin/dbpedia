@@ -1,0 +1,16 @@
+{
+    "ID": "personCoauthors",
+    "database": "dj/dblp",
+    "type": "read",
+    "roles": [
+        "authenticated"
+    ],
+    "comment": "Most frequent co-authors of a person",
+    "query": "prefix dblp: <https://dblp.org/rdf/schema#>\nprefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nselect ?coauthor (count(?p) as ?publications)\nwhere {\n  bind(iri(${person}) as ?author)\n  ?p dblp:authoredBy ?author ; dblp:authoredBy ?coauthor .\n  ?coauthor a dblp:Person .\n  filter(?coauthor != ?author)\n}\ngroup by ?coauthor\norder by desc(?publications)\nlimit 10",
+    "arguments": {
+        "person": {
+            "type": "string",
+            "sample": "https://dblp.org/pid/k/DonaldEKnuth"
+        }
+    }
+}

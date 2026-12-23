@@ -1,0 +1,10 @@
+{
+    "ID": "topConferences",
+    "database": "dj/dblp",
+    "type": "read",
+    "roles": [
+        "authenticated"
+    ],
+    "comment": "Conferences with the most publications",
+    "query": "prefix dblp: <https://dblp.org/rdf/schema#>\nprefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nselect ?conference (count(?p) as ?publications)\nwhere {\n  ?conference a dblp:Stream ; a dblp:Conference .\n  ?p dblp:publishedInStream ?conference\n}\ngroup by ?conference\norder by desc(?publications)\nlimit 10"
+}

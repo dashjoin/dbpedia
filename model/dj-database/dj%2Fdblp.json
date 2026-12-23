@@ -1,0 +1,277 @@
+{
+    "djClassName": "org.dashjoin.service.RemoteDatabase",
+    "ID": "dj/dblp",
+    "name": "dblp",
+    "url": "http://host.docker.internal:8082/database",
+    "readRoles": [
+        "authenticated"
+    ],
+    "tables": {
+        "https://dblp.org/rdf/schema#Person": {
+            "tableLayout": {
+                "widget": "page",
+                "children": [
+                    {
+                        "widget": "table",
+                        "columns": [
+                            "ID",
+                            "https://dblp.org/rdf/schema#affiliatedWith",
+                            "https://dblp.org/rdf/schema#wikipedia"
+                        ],
+                        "schema": {
+                            "properties": {
+                                "ID": {
+                                    "title": "Name"
+                                }
+                            }
+                        }
+                    }
+                ]
+            },
+            "instanceLayout": {
+                "widget": "page",
+                "children": [
+                    {
+                        "widget": "display",
+                        "card": true,
+                        "display": "{'Name': value.\"http://www.w3.org/2000/01/rdf-schema#label\", 'Affiliation': $join([value.\"https://dblp.org/rdf/schema#affiliation\"], '; '), 'Institution': [value.\"https://dblp.org/rdf/schema#affiliatedWith\".{'database': 'dblp', 'table': 'https://dblp.org/rdf/schema#Institution', 'pk': [$]}], 'Homepage': value.\"https://dblp.org/rdf/schema#primaryHomepage\", 'ORCID': value.\"https://dblp.org/rdf/schema#orcid\", 'Wikipedia': value.\"https://dblp.org/rdf/schema#wikipedia\"}",
+                        "schema": {
+                            "properties": {
+                                "Homepage": {
+                                    "format": "uri"
+                                },
+                                "ORCID": {
+                                    "format": "uri"
+                                },
+                                "Wikipedia": {
+                                    "format": "uri"
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "widget": "chart",
+                        "title": "Publications per year",
+                        "card": true,
+                        "database": "dblp",
+                        "query": "personPerYear",
+                        "chart": "bar",
+                        "arguments": "{'person': pk[0]}",
+                        "class": "md:col-span-6"
+                    },
+                    {
+                        "widget": "table",
+                        "title": "Frequent co-authors",
+                        "schema": {
+                            "properties": {
+                                "coauthor": {
+                                    "title": "Person"
+                                },
+                                "publications": {
+                                    "title": "Publications"
+                                }
+                            }
+                        },
+                        "database": "dblp",
+                        "query": "personCoauthors",
+                        "arguments": "{'person': pk[0]}",
+                        "class": "md:col-span-6"
+                    },
+                    {
+                        "widget": "table",
+                        "title": "Publications",
+                        "schema": {
+                            "properties": {
+                                "publication": {
+                                    "title": "Publication"
+                                },
+                                "year": {
+                                    "title": "Year"
+                                }
+                            }
+                        },
+                        "database": "dblp",
+                        "query": "personPublications",
+                        "arguments": "{'person': pk[0]}"
+                    }
+                ]
+            }
+        },
+        "https://dblp.org/rdf/schema#Publication": {
+            "tableLayout": {
+                "widget": "page",
+                "children": [
+                    {
+                        "widget": "table",
+                        "columns": [
+                            "ID",
+                            "https://dblp.org/rdf/schema#publishedInStream"
+                        ],
+                        "schema": {
+                            "properties": {
+                                "ID": {
+                                    "title": "Name"
+                                }
+                            }
+                        }
+                    }
+                ]
+            },
+            "instanceLayout": {
+                "widget": "page",
+                "children": [
+                    {
+                        "widget": "display",
+                        "card": true,
+                        "display": "{'Title': value.\"https://dblp.org/rdf/schema#title\", 'Year': value.\"https://dblp.org/rdf/schema#yearOfPublication\", 'Authors': [value.\"https://dblp.org/rdf/schema#authoredBy\".{'database': 'dblp', 'table': 'https://dblp.org/rdf/schema#Person', 'pk': [$]}], 'Published in': [value.\"https://dblp.org/rdf/schema#publishedInStream\".{'database': 'dblp', 'table': 'https://dblp.org/rdf/schema#Stream', 'pk': [$]}], 'Document': value.\"https://dblp.org/rdf/schema#primaryDocumentPage\"}",
+                        "schema": {
+                            "properties": {
+                                "Document": {
+                                    "format": "uri"
+                                }
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        "https://dblp.org/rdf/schema#Stream": {
+            "tableLayout": {
+                "widget": "page",
+                "children": [
+                    {
+                        "widget": "table",
+                        "columns": [
+                            "ID",
+                            "https://dblp.org/rdf/schema#wikipedia"
+                        ],
+                        "schema": {
+                            "properties": {
+                                "ID": {
+                                    "title": "Name"
+                                }
+                            }
+                        }
+                    }
+                ]
+            },
+            "instanceLayout": {
+                "widget": "page",
+                "children": [
+                    {
+                        "widget": "display",
+                        "card": true,
+                        "display": "{'Name': value.\"http://www.w3.org/2000/01/rdf-schema#label\", 'Related': [value.\"https://dblp.org/rdf/schema#relatedStream\".{'database': 'dblp', 'table': 'https://dblp.org/rdf/schema#Stream', 'pk': [$]}], 'Wikipedia': value.\"https://dblp.org/rdf/schema#wikipedia\"}",
+                        "schema": {
+                            "properties": {
+                                "Wikipedia": {
+                                    "format": "uri"
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "widget": "chart",
+                        "title": "Publications per year",
+                        "card": true,
+                        "database": "dblp",
+                        "query": "streamPerYear",
+                        "chart": "bar",
+                        "arguments": "{'stream': pk[0]}",
+                        "class": "md:col-span-6"
+                    },
+                    {
+                        "widget": "table",
+                        "title": "Most publications",
+                        "schema": {
+                            "properties": {
+                                "person": {
+                                    "title": "Person"
+                                },
+                                "publications": {
+                                    "title": "Publications"
+                                }
+                            }
+                        },
+                        "database": "dblp",
+                        "query": "streamAuthors",
+                        "arguments": "{'stream': pk[0]}",
+                        "class": "md:col-span-6"
+                    },
+                    {
+                        "widget": "table",
+                        "title": "Latest publications",
+                        "schema": {
+                            "properties": {
+                                "publication": {
+                                    "title": "Publication"
+                                },
+                                "year": {
+                                    "title": "Year"
+                                }
+                            }
+                        },
+                        "database": "dblp",
+                        "query": "streamPublications",
+                        "arguments": "{'stream': pk[0]}"
+                    }
+                ]
+            }
+        },
+        "https://dblp.org/rdf/schema#Institution": {
+            "tableLayout": {
+                "widget": "page",
+                "children": [
+                    {
+                        "widget": "table",
+                        "columns": [
+                            "ID",
+                            "https://dblp.org/rdf/schema#wikipedia"
+                        ],
+                        "schema": {
+                            "properties": {
+                                "ID": {
+                                    "title": "Name"
+                                }
+                            }
+                        }
+                    }
+                ]
+            },
+            "instanceLayout": {
+                "widget": "page",
+                "children": [
+                    {
+                        "widget": "display",
+                        "card": true,
+                        "display": "{'Name': value.\"http://www.w3.org/2000/01/rdf-schema#label\", 'Wikipedia': value.\"https://dblp.org/rdf/schema#wikipedia\"}",
+                        "schema": {
+                            "properties": {
+                                "Wikipedia": {
+                                    "format": "uri"
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "widget": "table",
+                        "title": "People",
+                        "schema": {
+                            "properties": {
+                                "person": {
+                                    "title": "Person"
+                                },
+                                "publications": {
+                                    "title": "Publications"
+                                }
+                            }
+                        },
+                        "database": "dblp",
+                        "query": "institutionPeople",
+                        "arguments": "{'institution': pk[0]}"
+                    }
+                ]
+            }
+        }
+    }
+}

@@ -1,0 +1,16 @@
+{
+    "ID": "topicPerYear",
+    "database": "dj/dblp",
+    "type": "read",
+    "roles": [
+        "authenticated"
+    ],
+    "comment": "Publications per year with these words in the title",
+    "query": "prefix dblp: <https://dblp.org/rdf/schema#>\nprefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nprefix ql: <http://qlever.cs.uni-freiburg.de/builtin-functions/>\nselect (str(?y) as ?year) (count(distinct ?p) as ?publications)\nwhere {\n  ?p a dblp:Publication ; dblp:title ?title ; dblp:yearOfPublication ?y .\n  ?text ql:contains-entity ?title ; ql:contains-word ${topic} .\n  filter(year(?y) < year(now()))\n}\ngroup by ?y\norder by ?y",
+    "arguments": {
+        "topic": {
+            "type": "string",
+            "sample": "knowledge graph"
+        }
+    }
+}

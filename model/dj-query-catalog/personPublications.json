@@ -1,0 +1,16 @@
+{
+    "ID": "personPublications",
+    "database": "dj/dblp",
+    "type": "read",
+    "roles": [
+        "authenticated"
+    ],
+    "comment": "Publications of a person, newest first",
+    "query": "prefix dblp: <https://dblp.org/rdf/schema#>\nprefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nselect ?publication ?year\nwhere {\n  bind(iri(${person}) as ?author)\n  ?publication a dblp:Publication ; dblp:authoredBy ?author ; dblp:yearOfPublication ?year\n}\norder by desc(?year)\nlimit 1000",
+    "arguments": {
+        "person": {
+            "type": "string",
+            "sample": "https://dblp.org/pid/k/DonaldEKnuth"
+        }
+    }
+}

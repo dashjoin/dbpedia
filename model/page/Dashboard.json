@@ -2,29 +2,85 @@
     "ID": "Dashboard",
     "layout": {
         "widget": "page",
-        "pageLayout": "grid",
+        "onRender": "variable.topic ? null : $setVariable('topic', 'knowledge graph')",
         "children": [
             {
-                "widget": "table",
-                "text": "New Widget",
-                "x": 0,
-                "y": 0,
-                "rows": 1,
-                "cols": 1,
-                "query": "mostDeadly",
-                "database": "dbpedia",
-                "title": "Most Deadly Deseases"
+                "widget": "markdown",
+                "card": true,
+                "markdown": "# Linked data with Dashjoin\n\nThis application browses [DBLP](https://dblp.org), the computer science bibliography, live via its public [SPARQL endpoint](https://sparql.dblp.org). No data is stored in Dashjoin.\n\nSearch for a person, a paper or a conference in the field above, or start with [Donald E. Knuth](/resource/dblp/https:%2F%2Fdblp.org%2Frdf%2Fschema%23Person/https:%2F%2Fdblp.org%2Fpid%2Fk%2FDonaldEKnuth)."
             },
             {
                 "widget": "chart",
-                "title": "Most Deadly Deseases",
-                "query": "mostDeadly",
-                "database": "dbpedia",
-                "chart": "doughnut",
-                "x": 1,
-                "y": 0,
-                "rows": 1,
-                "cols": 1
+                "title": "Publications per year",
+                "card": true,
+                "database": "dblp",
+                "query": "publicationsPerYear",
+                "chart": "bar",
+                "class": "md:col-span-6"
+            },
+            {
+                "widget": "container",
+                "title": "Topic trend",
+                "card": true,
+                "class": "md:col-span-6",
+                "children": [
+                    {
+                        "widget": "variable",
+                        "card": false,
+                        "text": "Show",
+                        "schema": {
+                            "type": "object",
+                            "properties": {
+                                "topic": {
+                                    "type": "string",
+                                    "title": "Words in the title"
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "widget": "chart",
+                        "database": "dblp",
+                        "query": "topicPerYear",
+                        "arguments": "{'topic': variable.topic}",
+                        "chart": "line",
+                        "if": "$boolean(variable.topic)"
+                    }
+                ]
+            },
+            {
+                "widget": "table",
+                "title": "Most publications: people",
+                "schema": {
+                    "properties": {
+                        "person": {
+                            "title": "Person"
+                        },
+                        "publications": {
+                            "title": "Publications"
+                        }
+                    }
+                },
+                "database": "dblp",
+                "query": "topAuthors",
+                "class": "md:col-span-6"
+            },
+            {
+                "widget": "table",
+                "title": "Most publications: conferences",
+                "schema": {
+                    "properties": {
+                        "conference": {
+                            "title": "Conference"
+                        },
+                        "publications": {
+                            "title": "Publications"
+                        }
+                    }
+                },
+                "database": "dblp",
+                "query": "topConferences",
+                "class": "md:col-span-6"
             }
         ]
     }

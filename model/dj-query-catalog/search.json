@@ -1,16 +1,16 @@
 {
     "ID": "search",
+    "database": "dj/dblp",
     "type": "read",
     "roles": [
-        "admin",
         "authenticated"
     ],
-    "database": "dj/dbpedia",
-    "query": "select ?ID where { ?ID a <http://dbpedia.org/ontology/Disease> . ?ID <http://www.w3.org/2000/01/rdf-schema#label> ${search}@en }",
+    "comment": "Used by the search field: table, key and matching text. ql: is the full text index of the QLever database DBLP uses",
+    "query": "prefix dblp: <https://dblp.org/rdf/schema#>\nprefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nprefix ql: <http://qlever.cs.uni-freiburg.de/builtin-functions/>\nselect ?type ?uri ?name\nwhere {\n  { select (str(dblp:Person) as ?type) (str(?s) as ?uri) ?name where { ?s a dblp:Person ; rdfs:label ?name . ?text ql:contains-entity ?name ; ql:contains-word ${search} } limit 20 }\n  union\n  { select (str(dblp:Stream) as ?type) (str(?s) as ?uri) ?name where { ?s a dblp:Stream ; rdfs:label ?name . ?text ql:contains-entity ?name ; ql:contains-word ${search} } limit 10 }\n  union\n  { select (str(dblp:Institution) as ?type) (str(?s) as ?uri) ?name where { ?s a dblp:Institution ; rdfs:label ?name . ?text ql:contains-entity ?name ; ql:contains-word ${search} } limit 10 }\n  union\n  { select (str(dblp:Publication) as ?type) (str(?s) as ?uri) ?name where { ?s a dblp:Publication ; rdfs:label ?name . ?text ql:contains-entity ?name ; ql:contains-word ${search} } limit 20 }\n}",
     "arguments": {
         "search": {
             "type": "string",
-            "sample": "Measles"
+            "sample": "semantic web"
         }
     }
 }

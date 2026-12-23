@@ -1,0 +1,39 @@
+# The part of the DBLP ontology (https://dblp.org/rdf/schema) this application shows.
+# The driver turns classes into tables and properties into columns:
+# - rdfs:label is the title of the table or column
+# - rdfs:domain / rdfs:range define the columns and the links between the tables
+# - owl:maxCardinality 1 marks columns with a single value, all others are lists
+
+@prefix dblp: <https://dblp.org/rdf/schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+dblp:Person       a rdfs:Class ; rdfs:label "People" .
+dblp:Publication  a rdfs:Class ; rdfs:label "Publications" .
+dblp:Stream       a rdfs:Class ; rdfs:label "Journals and conferences" .
+dblp:Institution  a rdfs:Class ; rdfs:label "Institutions" .
+
+# shown as the name of a record
+rdfs:label  rdfs:label "Name" ; rdfs:domain dblp:Person, dblp:Publication, dblp:Stream, dblp:Institution ;
+            rdfs:range xsd:string ; owl:maxCardinality 1 .
+
+# people
+dblp:affiliation      rdfs:label "Affiliation" ; rdfs:domain dblp:Person ; rdfs:range xsd:string .
+dblp:affiliatedWith   rdfs:label "Institution" ; rdfs:domain dblp:Person ; rdfs:range dblp:Institution .
+dblp:orcid            rdfs:label "ORCID" ; rdfs:domain dblp:Person ; rdfs:range xsd:anyURI ; owl:maxCardinality 1 .
+dblp:primaryHomepage  rdfs:label "Homepage" ; rdfs:domain dblp:Person ; rdfs:range xsd:anyURI ; owl:maxCardinality 1 .
+
+# publications
+dblp:title              rdfs:label "Title" ; rdfs:domain dblp:Publication ; rdfs:range xsd:string ; owl:maxCardinality 1 .
+dblp:yearOfPublication  rdfs:label "Year" ; rdfs:domain dblp:Publication ; rdfs:range xsd:gYear ; owl:maxCardinality 1 .
+dblp:authoredBy         rdfs:label "Authors" ; rdfs:domain dblp:Publication ; rdfs:range dblp:Person .
+dblp:publishedInStream  rdfs:label "Published in" ; rdfs:domain dblp:Publication ; rdfs:range dblp:Stream .
+dblp:primaryDocumentPage rdfs:label "Document" ; rdfs:domain dblp:Publication ; rdfs:range xsd:anyURI ; owl:maxCardinality 1 .
+
+# journals and conferences
+dblp:relatedStream  rdfs:label "Related" ; rdfs:domain dblp:Stream ; rdfs:range dblp:Stream .
+
+# links to Wikipedia
+dblp:wikipedia  rdfs:label "Wikipedia" ; rdfs:domain dblp:Person, dblp:Stream, dblp:Institution ;
+                rdfs:range xsd:anyURI ; owl:maxCardinality 1 .

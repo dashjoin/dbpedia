@@ -1,0 +1,16 @@
+{
+    "ID": "streamAuthors",
+    "database": "dj/dblp",
+    "type": "read",
+    "roles": [
+        "authenticated"
+    ],
+    "comment": "People with the most publications in a journal or conference",
+    "query": "prefix dblp: <https://dblp.org/rdf/schema#>\nprefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nselect ?person (count(?p) as ?publications)\nwhere {\n  bind(iri(${stream}) as ?s)\n  ?p dblp:publishedInStream ?s ; dblp:authoredBy ?person .\n  ?person a dblp:Person\n}\ngroup by ?person\norder by desc(?publications)\nlimit 10",
+    "arguments": {
+        "stream": {
+            "type": "string",
+            "sample": "https://dblp.org/streams/conf/semweb"
+        }
+    }
+}

@@ -1,0 +1,16 @@
+{
+    "ID": "institutionPeople",
+    "database": "dj/dblp",
+    "type": "read",
+    "roles": [
+        "authenticated"
+    ],
+    "comment": "People of an institution with the most publications",
+    "query": "prefix dblp: <https://dblp.org/rdf/schema#>\nprefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nselect ?person (count(?p) as ?publications)\nwhere {\n  bind(iri(${institution}) as ?i)\n  ?person a dblp:Person ; dblp:affiliatedWith ?i .\n  ?p dblp:authoredBy ?person\n}\ngroup by ?person\norder by desc(?publications)\nlimit 100",
+    "arguments": {
+        "institution": {
+            "type": "string",
+            "sample": "https://dblp.org/inst/1/055"
+        }
+    }
+}

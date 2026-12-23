@@ -1,0 +1,16 @@
+{
+    "ID": "streamPerYear",
+    "database": "dj/dblp",
+    "type": "read",
+    "roles": [
+        "authenticated"
+    ],
+    "comment": "Publications of a journal or conference per year",
+    "query": "prefix dblp: <https://dblp.org/rdf/schema#>\nprefix rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nselect (str(?y) as ?year) (count(?p) as ?publications)\nwhere {\n  bind(iri(${stream}) as ?s)\n  ?p dblp:publishedInStream ?s ; dblp:yearOfPublication ?y\n}\ngroup by ?y\norder by ?y",
+    "arguments": {
+        "stream": {
+            "type": "string",
+            "sample": "https://dblp.org/streams/conf/semweb"
+        }
+    }
+}

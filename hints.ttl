@@ -6,6 +6,7 @@
 
 @prefix dblp: <https://dblp.org/rdf/schema#> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
 dblp:Person       rdfs:label "People" .
@@ -18,3 +19,11 @@ dblp:authoredBy         rdfs:label "Authors" ; rdfs:range dblp:Person .
 dblp:publishedInStream  rdfs:label "Published in" ; owl:maxCardinality 100 .
 dblp:wikipedia          rdfs:label "Wikipedia" ; a owl:FunctionalProperty .
 dblp:orcid              rdfs:label "ORCID" ; a owl:FunctionalProperty .
+
+# The ontology itself as tables, used by the page Ontology
+owl:Class     a owl:Class ; rdfs:label "Ontology: classes" .
+rdf:Property  a owl:Class ; rdfs:label "Ontology: properties" .
+
+rdfs:subClassOf  rdfs:label "Subclass of" ; rdfs:domain owl:Class ; rdfs:range owl:Class ; owl:maxCardinality 100 .
+rdfs:domain      rdfs:label "Used by" ; rdfs:domain rdf:Property ; rdfs:range owl:Class ; owl:maxCardinality 100 .
+rdfs:range       rdfs:label "Type" ; rdfs:domain rdf:Property ; a owl:FunctionalProperty .

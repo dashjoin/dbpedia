@@ -1,0 +1,57 @@
+{
+    "ID": "Ontology",
+    "layout": {
+        "widget": "page",
+        "title": "Ontology",
+        "children": [
+            {
+                "widget": "markdown",
+                "card": true,
+                "markdown": "The [ontology of DBLP](https://dblp.org/rdf/schema), read live from its SPARQL endpoint like all other data: classes are the tables of this application, properties their columns and links. The endpoint is read-only, so saving a change shows an error."
+            },
+            {
+                "widget": "diagram",
+                "title": "Classes and relationships",
+                "class": "col-span-12",
+                "card": true,
+                "nodes": "$all('dblp', 'http://www.w3.org/2002/07/owl#Class').{'database': 'dblp', 'table': 'http://www.w3.org/2002/07/owl#Class', 'id': ID, 'data': {'label': `http://www.w3.org/2000/01/rdf-schema#label` ? `http://www.w3.org/2000/01/rdf-schema#label` : ID}}",
+                "edges": "(\n  $k := $all('dblp', 'http://www.w3.org/2002/07/owl#Class'); $ids := $k.ID;\n  $sub := $k.($c := ID; `http://www.w3.org/2000/01/rdf-schema#subClassOf`[$ in $ids].{'id': $c & ' sub ' & $, 'source': $c, 'target': $, 'label': 'subclass of'});\n  $rel := $all('dblp', 'http://www.w3.org/1999/02/22-rdf-syntax-ns#Property')[`http://www.w3.org/2000/01/rdf-schema#range` in $ids].($p := ID; $t := `http://www.w3.org/2000/01/rdf-schema#range`; $l := `http://www.w3.org/2000/01/rdf-schema#label` ? `http://www.w3.org/2000/01/rdf-schema#label` : ID; `http://www.w3.org/2000/01/rdf-schema#domain`[$ in $ids].{'s': $, 't': $t, 'p': $p, 'l': $l});\n  $grouped := $each($rel{s & ' ' & t: [$]}, function($g) {{\n    'id': $g[0].s & ' ' & $g[0].t, 'source': $g[0].s, 'target': $g[0].t, 'props': [$g.p],\n    'label': $join($g[[0..1]].l, ', ') & ($count($g) > 2 ? ' +' & ($count($g) - 2) : '')}});\n  [$sub, $grouped]\n)",
+                "addNode": "(\n  $i := 'https://dblp.org/rdf/schema#' & $replace($trim(node.label), /[^A-Za-z0-9_-]+/, '_');\n  $exists([$all('dblp', 'http://www.w3.org/2002/07/owl#Class'), $all('dblp', 'http://www.w3.org/1999/02/22-rdf-syntax-ns#Property')][ID = $i]) ? $error($i & ' already exists');\n  $create('dblp', 'http://www.w3.org/2002/07/owl#Class', {'ID': $i, 'http://www.w3.org/2000/01/rdf-schema#label': node.label}); $refresh();\n  {'id': $i, 'database': 'dblp', 'table': 'http://www.w3.org/2002/07/owl#Class', 'position': node.position, 'data': {'label': node.label}}\n)",
+                "addEdge": "(\n  $s := edge.source; $t := edge.target; $sl := edge.sourceNode.data.label; $tl := edge.targetNode.data.label;\n  $kind := $dialog({'title': 'Connect ' & $sl & ' to ' & $tl, 'message': 'What does the connection mean?', 'buttons': [\n    {'label': 'Cancel'}, {'label': $sl & ' is a subclass of ' & $tl, 'value': 'subclass'}, {'label': 'Relationship', 'value': 'relationship'}]});\n  $kind = 'subclass' ? (\n    $k := $all('dblp', 'http://www.w3.org/2002/07/owl#Class');\n    $up := function($c, $seen) { $c in $seen ? $seen : $reduce([$k[ID = $c].`http://www.w3.org/2000/01/rdf-schema#subClassOf`], function($v, $p) { $up($p, $v) }, $append($seen, $c)) };\n    $s in $up($t, []) ? $error($tl & ' is already a subclass of ' & $sl & ' or the same class');\n    $update('dblp', 'http://www.w3.org/2002/07/owl#Class', $s, {'http://www.w3.org/2000/01/rdf-schema#subClassOf': $distinct($append([$k[ID = $s].`http://www.w3.org/2000/01/rdf-schema#subClassOf`], [$t]))})\n  );\n  $kind = 'relationship' ? (\n    $f := $dialog({'title': 'Relationship from ' & $sl & ' to ' & $tl, 'schema': {'type': 'object', 'required': ['name'], 'properties': {'name': {'type': 'string', 'title': 'Name'}}},\n      'buttons': [{'label': 'Cancel'}, {'label': 'Create', 'submit': true}]});\n    $f.name ? (\n      $i := 'https://dblp.org/rdf/schema#' & $replace($trim($f.name), /[^A-Za-z0-9_-]+/, '_');\n      $exists([$all('dblp', 'http://www.w3.org/2002/07/owl#Class'), $all('dblp', 'http://www.w3.org/1999/02/22-rdf-syntax-ns#Property')][ID = $i]) ? $error($i & ' already exists');\n      $create('dblp', 'http://www.w3.org/1999/02/22-rdf-syntax-ns#Property', {'ID': $i, 'http://www.w3.org/2000/01/rdf-schema#label': $f.name, 'http://www.w3.org/2000/01/rdf-schema#domain': [$s], 'http://www.w3.org/2000/01/rdf-schema#range': $t})\n    )\n  );\n  $clearCache()\n)",
+                "removeEdge": "(\n  $s := edge.source; $t := edge.target; $p := edge.props;\n  $count($p) > 1 ? $error('This line stands for ' & $count($p) & ' properties. Delete them in the table below');\n  $count($p) = 1 ? (\n    $d := [$all('dblp', 'http://www.w3.org/1999/02/22-rdf-syntax-ns#Property')[ID = $p[0]].`http://www.w3.org/2000/01/rdf-schema#domain`[$ != $s]];\n    $count($d) = 0 ? $delete('dblp', 'http://www.w3.org/1999/02/22-rdf-syntax-ns#Property', $p[0]) : $update('dblp', 'http://www.w3.org/1999/02/22-rdf-syntax-ns#Property', $p[0], {'http://www.w3.org/2000/01/rdf-schema#domain': $d})\n  ) : (\n    $u := [$all('dblp', 'http://www.w3.org/2002/07/owl#Class')[ID = $s].`http://www.w3.org/2000/01/rdf-schema#subClassOf`[$ != $t]];\n    $update('dblp', 'http://www.w3.org/2002/07/owl#Class', $s, {'http://www.w3.org/2000/01/rdf-schema#subClassOf': $count($u) = 0 ? null : $u})\n  );\n  $clearCache()\n)",
+                "removeNode": "(\n  $i := node.id; $l := node.data.label;\n  $count($all('dblp', $i, 0, 1)) > 0 ? $error($l & ' still has records. Delete them first');\n  $all('dblp', 'http://www.w3.org/1999/02/22-rdf-syntax-ns#Property')[$i in `http://www.w3.org/2000/01/rdf-schema#domain` or `http://www.w3.org/2000/01/rdf-schema#range` = $i] ? $error($l & ' is still used by properties. Delete them first');\n  $all('dblp', 'http://www.w3.org/2002/07/owl#Class')[$i in `http://www.w3.org/2000/01/rdf-schema#subClassOf`].($c := ID; $u := [`http://www.w3.org/2000/01/rdf-schema#subClassOf`[$ != $i]]; $update('dblp', 'http://www.w3.org/2002/07/owl#Class', $c, {'http://www.w3.org/2000/01/rdf-schema#subClassOf': $count($u) = 0 ? null : $u}));\n  $delete('dblp', 'http://www.w3.org/2002/07/owl#Class', $i);\n  $clearCache()\n)"
+            },
+            {
+                "widget": "tree",
+                "title": "Browse by class",
+                "class": "col-span-12 lg:col-span-3",
+                "card": true,
+                "expression": "(\n  $k := $all('dblp', 'http://www.w3.org/2002/07/owl#Class')^(`http://www.w3.org/2000/01/rdf-schema#label`); $ids := $k.ID;\n  $item := function($c) {{'text': $c.`http://www.w3.org/2000/01/rdf-schema#label` ? $c.`http://www.w3.org/2000/01/rdf-schema#label` : $c.ID, 'icon': 'category', 'href': '/table/dblp/' & $encodeUrlComponent($c.ID),\n    'children': [$k[$c.ID in `http://www.w3.org/2000/01/rdf-schema#subClassOf`].$item($)]}};\n  [$k[$count(`http://www.w3.org/2000/01/rdf-schema#subClassOf`[$ in $ids]) = 0].$item($)]\n)"
+            },
+            {
+                "widget": "table",
+                "title": "Properties",
+                "database": "dblp",
+                "table": "http://www.w3.org/1999/02/22-rdf-syntax-ns#Property",
+                "class": "col-span-12 lg:col-span-9",
+                "card": true,
+                "columns": [
+                    "ID",
+                    "http://www.w3.org/2000/01/rdf-schema#domain",
+                    "http://www.w3.org/2000/01/rdf-schema#range",
+                    "http://www.w3.org/2000/01/rdf-schema#comment"
+                ],
+                "schema": {
+                    "properties": {
+                        "ID": {
+                            "title": "Name"
+                        },
+                        "http://www.w3.org/2000/01/rdf-schema#comment": {
+                            "title": "Description"
+                        }
+                    }
+                }
+            }
+        ]
+    }
+}

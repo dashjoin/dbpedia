@@ -45,6 +45,8 @@ Open http://localhost:8080 and log in with user admin and password djdjdj.
 * [hints.ttl](hints.ttl) adds what the ontology does not define, e.g. nicer titles and which columns have a single value.
   See the [documentation of the driver](https://github.com/dashjoin/platform/tree/master/dashjoin-rdf4j#ontology)
 * [model/dj-database](model/dj-database) contains the connection to the driver and the layouts of the table and record pages
+* [model/page/Ontology.json](model/page/Ontology.json) shows the ontology as a diagram. The hints make its classes and properties tables, too.
+  The page can also edit an ontology, but the endpoint of DBLP is read-only
 * [model/dj-query-catalog](model/dj-query-catalog) contains the SPARQL queries used on the pages
 * [model/dj-config/database-search-query.json](model/dj-config/database-search-query.json) makes the toolbar search use the query `search`
 

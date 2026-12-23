@@ -22,6 +22,10 @@
                             "properties": {
                                 "ID": {
                                     "title": "Name"
+                                },
+                                "https://dblp.org/rdf/schema#wikipedia": {
+                                    "title": "Wikipedia",
+                                    "format": "uri"
                                 }
                             }
                         }
@@ -149,6 +153,10 @@
                             "properties": {
                                 "ID": {
                                     "title": "Name"
+                                },
+                                "https://dblp.org/rdf/schema#wikipedia": {
+                                    "title": "Wikipedia",
+                                    "format": "uri"
                                 }
                             }
                         }
@@ -232,6 +240,10 @@
                             "properties": {
                                 "ID": {
                                     "title": "Name"
+                                },
+                                "https://dblp.org/rdf/schema#wikipedia": {
+                                    "title": "Wikipedia",
+                                    "format": "uri"
                                 }
                             }
                         }

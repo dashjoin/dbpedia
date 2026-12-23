@@ -21,7 +21,7 @@ Start the driver first:
 docker run --name rdf4j -p 8082:8082 \
   -e DASHJOIN_DATABASE_MODE=client \
   -e DASHJOIN_DATABASE_ENDPOINT=https://sparql.dblp.org/sparql \
-  -e DASHJOIN_DATABASE_ONTOLOGIES=https://raw.githubusercontent.com/dashjoin/dbpedia/main/dblp.ttl \
+  -e DASHJOIN_DATABASE_HINTS=https://raw.githubusercontent.com/dashjoin/dbpedia/main/hints.ttl \
   -e DASHJOIN_DATABASE_LANGUAGE=en \
   dashjoin/rdf4j
 ```
@@ -41,8 +41,9 @@ Open http://localhost:8080 and log in with user admin and password djdjdj.
 
 ## How it works
 
-* [dblp.ttl](dblp.ttl) selects the classes and properties to show. The driver turns them into tables, columns and links, with their
-  `rdfs:label` as the title. To show more of DBLP, add classes or properties from its [ontology](https://dblp.org/rdf/schema.ttl)
+* The driver reads the [ontology of DBLP](https://dblp.org/rdf/schema) from the endpoint and turns its classes and properties into tables, columns and links
+* [hints.ttl](hints.ttl) adds what the ontology does not define, e.g. nicer titles and which columns have a single value.
+  See the [documentation of the driver](https://github.com/dashjoin/platform/tree/master/dashjoin-rdf4j#ontology)
 * [model/dj-database](model/dj-database) contains the connection to the driver and the layouts of the table and record pages
 * [model/dj-query-catalog](model/dj-query-catalog) contains the SPARQL queries used on the pages
 * [model/dj-config/database-search-query.json](model/dj-config/database-search-query.json) makes the toolbar search use the query `search`

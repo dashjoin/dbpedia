@@ -1,0 +1,20 @@
+# The driver reads the ontology from DBLP (https://dblp.org/rdf/schema). This file adds what is missing there:
+# - rdfs:label: nicer titles of tables and columns
+# - rdfs:range: authors are linked to the table People
+# - owl:FunctionalProperty: columns with a single value
+# - owl:maxCardinality > 1: columns that are lists, even though this is rare
+
+@prefix dblp: <https://dblp.org/rdf/schema#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+dblp:Person       rdfs:label "People" .
+dblp:Publication  rdfs:label "Publications" .
+dblp:Stream       rdfs:label "Journals and conferences" .
+dblp:Institution  rdfs:label "Institutions" .
+
+dblp:affiliatedWith     rdfs:label "Institution" .
+dblp:authoredBy         rdfs:label "Authors" ; rdfs:range dblp:Person .
+dblp:publishedInStream  rdfs:label "Published in" ; owl:maxCardinality 100 .
+dblp:wikipedia          rdfs:label "Wikipedia" ; a owl:FunctionalProperty .
+dblp:orcid              rdfs:label "ORCID" ; a owl:FunctionalProperty .
